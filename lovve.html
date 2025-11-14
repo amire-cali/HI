@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Love Check</title>
+  <style>
+    body{margin:0;background:#030308;color:#fff;height:100vh;display:flex;justify-content:center;align-items:center;font-family:monospace}
+    .box{text-align:center;width:90%;max-width:360px}
+    input{width:100%;padding:12px;border:0;border-radius:8px;font-size:18px;margin-top:14px}
+    button{margin-top:14px;padding:12px 18px;border:0;border-radius:8px;background:#1f2937;color:#fff;font-size:18px;cursor:pointer}
+    #msg{margin-top:18px;font-size:22px;font-weight:bold;color:#22c55e}
+
+    #scary{position:fixed;inset:0;background:#000;color:#00ff00;display:none;z-index:9999;padding:20px;overflow:auto;font-size:26px;line-height:1.4;font-weight:bold;}
+    .line{white-space:pre-wrap;margin-bottom:4px}
+    .alert{font-size:48px;color:#ff0000;text-align:center;margin:20px 0;font-weight:900;text-shadow:0 0 20px #f00;}{font-size:48px;color:#ff0000;text-align:center;margin:20px 0;font-weight:900;text-shadow:0 0 20px #f00;}
+  </style>
+</head>
+<body>
+  <div class="box">
+    <h2>Do you love me?</h2>
+    <input id="input" type="text" placeholder="Type here...">
+    <button id="btn">Send</button>
+    <div id="msg"></div>
+  </div>
+
+  <div id="scary"></div>
+
+  <script>
+    const yesWords = ['yes','نعم','يس','وي','oui','yse'];
+    const input = document.getElementById('input');
+    const btn = document.getElementById('btn');
+    const msg = document.getElementById('msg');
+    const scary = document.getElementById('scary');
+
+    const fastLines = Array.from({length:600}, (_,i)=>
+      `${new Date().toISOString()} kernel:${Math.floor(Math.random()*999)}.info cpu${Math.floor(Math.random()*8)}: ` +
+      `process ${Math.random().toString(36).substring(2,10)} ` +
+      `PID ${Math.floor(Math.random()*5000)} ` +
+      `exec /usr/bin/${Math.random().toString(36).substring(2,7)} ` +
+      `status=${Math.random()>0.5 ? 'OK' : 'ERR'} code ${Math.floor(Math.random()*255)}`
+    );
+
+    btn.onclick = run;
+    input.addEventListener('keydown', e=>{ if(e.key==='Enter') run(); });
+
+    function run(){
+      const t = input.value.trim().toLowerCase();
+      if(yesWords.includes(t)){
+        msg.textContent = 'Me too ❤️';
+        setTimeout(()=>{ msg.textContent=''; },2000);
+      } else {
+        msg.textContent = '';
+        startHackEffect();
+      }
+    }
+
+    async function startHackEffect(){
+      scary.innerHTML = '';
+      scary.style.display = 'block';
+
+      const alert = document.createElement('div');
+      alert.className = 'alert';
+      alert.textContent = 'SYSTEM BREACH DETECTED';
+      scary.appendChild(alert);
+
+      for(const ln of fastLines){
+        const div = document.createElement('div');
+        div.className = 'line';
+        div.textContent = ln;
+        scary.appendChild(div);
+        scary.scrollTop = scary.scrollHeight;
+        await new Promise(r=>setTimeout(r,2));
+      }
+
+      const end = document.createElement('div');
+      end.className = 'alert';
+      end.textContent = 'THANK YOU';
+      scary.appendChild(end);
+
+      setTimeout(()=>location.reload(),1500);
+    }
+  </script>
+</body>
+</html>
